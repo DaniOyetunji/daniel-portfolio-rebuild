@@ -1,0 +1,143 @@
+/* Homepage hero rebuild: Haze welcome -> floating portrait -> atmospheric ticker.
+   All classes are prefixed (hz-, pt-, tk-) so they cannot collide with style.css. */
+:root{
+  --night:#0b0920; --plum:#57006a; --rose:#b12e71; --peach:#de9084; --cream:#ffe5c8;
+  --stage-top:#a02870; --stage-mid:#c4527f; --stage-bottom:#e8a592;
+}
+
+/* ---------- 1. Haze welcome ---------- */
+.hz{position:relative;isolation:isolate;min-height:100svh;min-height:max(700px,100svh);overflow:hidden;color:#fff;display:flex;flex-direction:column;background:var(--night)}
+/* Always-on CSS gradient so the section is never an empty block if the Haze script cannot load. */
+.hz-fallback{position:absolute;inset:-20%;z-index:-3;background:
+  radial-gradient(40% 40% at 25% 70%,var(--rose),transparent 70%),
+  radial-gradient(45% 45% at 78% 35%,var(--plum),transparent 70%),
+  radial-gradient(35% 35% at 60% 95%,var(--peach),transparent 70%),
+  var(--night);
+  animation:hz-drift 22s ease-in-out infinite alternate}
+@keyframes hz-drift{to{transform:translate3d(-4%,3%,0) rotate(6deg) scale(1.08)}}
+.hz haze-gradient{position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;pointer-events:none}
+.hz::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(7,6,18,.38),rgba(7,6,18,.02) 70%),linear-gradient(0deg,rgba(7,6,18,.3),transparent 45%)}
+.hz-inner{width:calc(100% - clamp(36px,5vw,112px));margin:0 auto;display:flex;flex:1;flex-direction:column}
+.hz-bar{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:26px 0}
+.hz-brand{font:600 24px/1 'Fraunces',Georgia,serif;letter-spacing:-.04em;text-decoration:none;color:#fff}
+.hz-nav{display:flex;gap:26px;flex-wrap:wrap}
+.hz-nav a{color:rgba(255,255,255,.8);text-decoration:none;font-size:14px;font-weight:500}
+.hz-nav a:hover,.hz-nav a[aria-current=page]{color:#fff}
+.hz-nav a[aria-current=page]{text-decoration:underline;text-underline-offset:7px}
+.hz-main{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 9vh;max-width:900px}
+.hz-main h1{font:600 clamp(54px,8.4vw,120px)/.95 'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 80;letter-spacing:-.055em;margin:0 0 24px}
+.hz-main p{font-size:17px;line-height:1.6;max-width:460px;color:rgba(255,255,255,.85);margin:0}
+.hz-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.hz-btn{display:inline-flex;padding:13px 22px;border:1px solid rgba(255,255,255,.7);border-radius:999px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;backdrop-filter:blur(8px);background:rgba(8,8,20,.25);transition:background .2s,color .2s}
+.hz-btn:hover{background:#fff;color:#2a0a33}
+.hz-btn.is-primary{background:#fff;color:#2a0a33}
+.hz-btn.is-primary:hover{background:var(--cream)}
+.hz a:focus-visible,.pt:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.hz-hint{align-self:flex-end;margin:0 0 26px;font-size:13px;color:rgba(255,255,255,.7)}
+
+/* ---------- 2. Portrait stage ---------- */
+.pt{position:relative;isolation:isolate;overflow:hidden;width:100%;height:min(94svh,1040px);min-height:620px;display:flex;align-items:flex-end;justify-content:center;
+  background:linear-gradient(170deg,var(--stage-top) 0%,var(--stage-mid) 50%,var(--stage-bottom) 100%);
+  --lift:0px;--tx:0deg;--ty:0deg;--float:0px}
+.pt-glow{position:absolute;inset:auto 0 0 0;height:60%;z-index:0;background:radial-gradient(50% 70% at 50% 100%,rgba(255,229,200,.45),transparent 70%);pointer-events:none}
+.pt-orbit{position:absolute;left:50%;top:46%;z-index:0;border:1px solid rgba(255,255,255,.3);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) rotate(-14deg);animation:pt-orbit 16s ease-in-out infinite alternate}
+.pt-orbit.is-a{width:min(66vw,780px);height:min(46vw,540px)}
+.pt-orbit.is-b{width:min(80vw,940px);height:min(58vw,660px);border-style:dashed;opacity:.55;transform:translate(-50%,-50%) rotate(22deg);animation-duration:21s;animation-direction:alternate-reverse}
+@keyframes pt-orbit{to{translate:14px -10px;rotate:5deg}}
+
+/* Responsive shadow: shrinks and fades as the portrait rises, swells as it settles. */
+.pt-shadow{position:absolute;z-index:0;left:50%;bottom:4%;width:min(46%,560px);height:8%;border-radius:50%;background:radial-gradient(closest-side,rgba(60,10,50,.5),transparent);filter:blur(8px);
+  transform:translateX(-50%);transition:width .7s cubic-bezier(.2,.7,.2,1);animation:pt-shadow 5s ease-in-out infinite}
+.pt.is-active .pt-shadow{width:min(38%,460px)}
+@keyframes pt-shadow{0%,100%{opacity:.6;scale:1}50%{opacity:.32;scale:.82}}
+
+.pt-float{position:relative;z-index:1;height:92%;display:flex;align-items:flex-end;animation:pt-float 5s ease-in-out infinite}
+@keyframes pt-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.pt-tilt{position:relative;height:100%;aspect-ratio:486/820;perspective:900px;transform-style:preserve-3d;
+  transform:translateY(var(--lift)) rotateX(var(--ty)) rotateY(var(--tx));transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.pt-tilt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;display:block;user-select:none;-webkit-user-drag:none}
+/* Soft lower edge: base image fades out while a blurred copy takes over beneath it. */
+.pt-sharp{-webkit-mask-image:linear-gradient(#000 0%,#000 58%,transparent 92%);mask-image:linear-gradient(#000 0%,#000 58%,transparent 92%)}
+.pt-blur{filter:blur(12px) saturate(1.05);-webkit-mask-image:linear-gradient(transparent 50%,#000 72%,transparent 100%),linear-gradient(90deg,transparent 4%,#000 18%,#000 82%,transparent 96%);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent 50%,#000 72%,transparent 100%),linear-gradient(90deg,transparent 4%,#000 18%,#000 82%,transparent 96%);mask-composite:intersect}
+
+/* Name layered over the lower portrait; letters scatter gently on hover. */
+.pt-name{position:absolute;z-index:2;left:0;right:0;bottom:clamp(20px,5vw,70px);margin:0;padding:0 16px;text-align:center;pointer-events:none;color:#fff;
+  font:600 clamp(58px,12.2vw,176px)/.88 'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 100;letter-spacing:-.065em;text-shadow:0 3px 26px rgba(64,15,48,.2)}
+.pt-word{display:inline-block;white-space:nowrap}
+.pt-gap{display:inline-block;width:.26em}
+.pt-letter{display:inline-block;transition:transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms);will-change:transform}
+.pt.is-active .pt-letter{transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.pt-caption{position:absolute;z-index:2;left:clamp(18px,4vw,56px);top:clamp(18px,4vw,48px);margin:0;max-width:240px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.88)}
+
+/* ---------- 3. Atmospheric ticker ---------- */
+
+@media(max-width:650px){
+  .hz{min-height:760px}
+  .hz-inner{width:calc(100% - 40px)}
+  .hz-main h1{font-size:clamp(50px,14vw,80px)}
+  .hz-hint{display:none}
+  .pt{height:78svh;min-height:540px}
+  .pt-float{height:90%}
+  .pt-name{font-size:clamp(52px,19vw,96px);bottom:30px}
+  .pt-caption{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .hz-fallback,.pt-orbit,.pt-spark,.pt-float,.pt-shadow{animation:none}
+  .pt-letter,.pt-tilt{transition:none}
+}
+
+/* Ticker now sits behind the portrait as the stage background. */
+
+/* Newsletter-style ticker type, straight-line dividers, no sparkles. */
+/* Portrait background fades into the paper colour of the next section. */
+.pt-name{bottom:clamp(70px,14%,150px)}
+.pt::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20%;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(251,250,248,0) 0%,rgba(251,250,248,.35) 45%,rgba(251,250,248,.8) 80%,#fbfaf8 100%)}
+.intro-section{border-top:0}
+
+/* Softer, pastel portrait section. */
+.pt{background:linear-gradient(170deg,#e4b5cc 0%,#eec3c9 48%,#f6d9cd 100%)}
+.pt-glow{background:radial-gradient(50% 70% at 50% 100%,rgba(255,244,230,.7),transparent 70%)}
+.pt-orbit{border-color:rgba(110,30,90,.16)}
+.pt-shadow{background:radial-gradient(closest-side,rgba(110,40,80,.32),transparent)}
+.pt-name{color:#6b1d4f;text-shadow:none}
+.pt-caption{color:rgba(107,29,79,.8)}
+.pt::after{background:linear-gradient(180deg,rgba(251,250,248,0) 0%,rgba(251,250,248,.35) 45%,rgba(251,250,248,.8) 80%,#fbfaf8 100%)}
+
+/* Hover areas hug the portrait and the name instead of a wide zone. */
+.pt-hit{position:absolute;z-index:3;left:50%;bottom:0;height:92%;aspect-ratio:486/820;transform:translateX(-50%);cursor:pointer}
+.pt-name{left:50%;right:auto;width:max-content;max-width:100%;transform:translateX(-50%);padding:0 .06em;pointer-events:auto;cursor:pointer;z-index:4}
+@media(max-width:650px){.pt-name{width:auto}}
+
+/* ---------- X of black ticker bands behind the portrait ---------- */
+@font-face{font-family:'Oswald Local';src:url(fonts/oswald-latin-wght-normal.woff2) format('woff2');font-weight:200 700;font-display:swap}
+.pt{--bh:clamp(46px,5.2vw,76px)}
+.pt-band{position:absolute;z-index:0;left:50%;top:40%;width:170vw;height:var(--bh);margin-left:-85vw;margin-top:calc(var(--bh) / -2);background:#0a0a0a;overflow:hidden;pointer-events:none;display:flex;align-items:center}
+.pt-band.is-a{transform:rotate(-17deg)}
+.pt-band.is-b{transform:rotate(17deg)}
+.pt-track{display:flex;align-items:center;width:max-content;will-change:transform}
+.pt-copy{flex:none;display:flex;align-items:center;white-space:nowrap;font:200 clamp(24px,3.2vw,46px)/1 'Oswald Local','Oswald','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.3em;color:#f1e8da}
+.pt-copy i{flex:none;width:1px;height:.95em;margin:0 1.5em;background:rgba(241,232,218,.5)}
+
+/* Scroll-pinned transition pieces */
+.pt-tint{position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;background:linear-gradient(170deg,#c9cdee 0%,#ddd0ee 50%,#f1dbe6 100%)}
+.pt-caption-2{opacity:0;visibility:hidden}
+.pt-labels{position:absolute;inset:0;z-index:4;pointer-events:none}
+.pt-labels-col{position:absolute;top:36%;display:flex;flex-direction:column;gap:22px}
+.pt-labels-col.is-left{left:clamp(22px,5.5vw,96px);align-items:flex-start}
+.pt-labels-col.is-right{right:clamp(22px,5.5vw,96px);align-items:flex-end;text-align:right}
+.pt-labels a{pointer-events:auto;display:flex;flex-direction:column;gap:6px;color:#4a1238;text-decoration:none;font:600 13px/1.3 'Inter',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.pt-labels a b{font:500 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;color:rgba(74,18,56,.55)}
+.pt-labels a::after{content:"";height:1px;width:28px;background:currentColor;opacity:.55;transition:width .3s}
+.pt-labels .is-right a::after{align-self:flex-end}
+.pt-labels a:hover::after,.pt-labels a:focus-visible::after{width:72px}
+.has-pin .pt{height:100svh;max-height:none}
+@media(max-width:650px){
+  .pt-labels-col{top:18px;gap:14px}
+  .pt-labels-col.is-left{left:18px}
+  .pt-labels-col.is-right{left:calc(50% + 6px);right:auto;top:18px;align-items:flex-start;text-align:left}
+  .pt-labels-col.is-right a::after{align-self:flex-start}
+  .pt-labels a{font-size:10px;letter-spacing:.1em}
+  .has-pin .pt-float,.has-pin .pt-hit{height:78%}
+  .pt-band{top:38%}
+}
